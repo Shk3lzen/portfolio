@@ -21,6 +21,14 @@
   --shadow: rgba(2, 12, 27, 0.7);
   --selection-bg: #233554;
   --overlay: rgba(2, 12, 27, 0.8);
+
+  /* Winter scene */
+  --aurora: 0.32;
+  --hill-back: #0f2440;
+  --hill-front: #142d4e;
+  --pine: #1b3a60;
+  --pine-snow: #4d6c96;
+  --wire: #3b5278;
 }
 
 :root[data-theme='light'] {
@@ -35,6 +43,13 @@
   --shadow: rgba(15, 23, 42, 0.18);
   --selection-bg: #cffafe;
   --overlay: rgba(15, 23, 42, 0.4);
+
+  --aurora: 0.14;
+  --hill-back: #e6edf6;
+  --hill-front: #dde7f3;
+  --pine: #b3c6dd;
+  --pine-snow: #ffffff;
+  --wire: #8fa3bf;
 }
 
 /* The page colour lives on <html> only, so the fixed background bots (z-index -1) show
@@ -76,4 +91,31 @@ ul {
   font-family: 'SF Mono', monospace;
   font-size: 13px;
   line-height: 1.5;
+}
+
+/* ---- Retro mode (the Konami code): terminal green, monospace everything, scanlines ---- */
+:root[data-retro] {
+  --accent: #39ff14;
+  --accent-rgb: 57, 255, 20;
+  --heading: #b6ffa8;
+}
+
+:root[data-retro][data-theme='light'] {
+  --accent: #15803d;
+  --accent-rgb: 21, 128, 61;
+  --heading: #14532d;
+}
+
+:root[data-retro] body,
+:root[data-retro] body * {
+  font-family: 'SF Mono', ui-monospace, Menlo, monospace !important;
+}
+
+:root[data-retro] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
 }

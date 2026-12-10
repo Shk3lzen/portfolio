@@ -4,6 +4,7 @@ import { FiArrowRight, FiArrowUpRight, FiDownload } from 'react-icons/fi';
 import { profile } from '../../data/profile';
 import Avatar from './Avatar';
 import RoleTicker from './RoleTicker';
+import SnowCap from '../winter/SnowCap';
 
 // Top of the sticky left column: who, what, why hire me, and what to do next.
 const Hero: React.FC<{ onViewProjects: () => void }> = ({ onViewProjects }) => (
@@ -24,9 +25,11 @@ const Hero: React.FC<{ onViewProjects: () => void }> = ({ onViewProjects }) => (
 
     <CtaRow>
       <PrimaryCta href={profile.contactUrl} target="_blank" rel="noopener noreferrer">
+        <SnowCap shakesOff />
         Get in touch <FiArrowUpRight aria-hidden="true" />
       </PrimaryCta>
       <SecondaryCta type="button" onClick={onViewProjects}>
+        <SnowCap shakesOff />
         View projects <FiArrowRight aria-hidden="true" />
       </SecondaryCta>
     </CtaRow>
@@ -111,6 +114,7 @@ const CtaRow = styled.div`
 `;
 
 const ctaBase = `
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
