@@ -8,6 +8,7 @@ import { profile } from '../data/profile';
 import { Season, checkWord, claimCode, find, fragmentsIn, isComplete, useFound } from '../hunt/hunt';
 import { getDeviceId } from '../components/runner/net';
 import { grantAll } from '../components/runner/cosmetics';
+import { GAMES_ENABLED } from '../features';
 
 const GOLD = 'hsl(45, 80%, 58%)';
 
@@ -94,8 +95,8 @@ const Vault = () => {
       <PanelTitle>{season === 1 ? 'Season 1 complete 🏆' : 'Season 2 complete 👑'}</PanelTitle>
       <Note>
         {season === 1
-          ? 'Your runner bot is gold now (reload the game to see it), and the build notes below are unlocked. To claim a prize, send me this code with a line about how you found the last fragment:'
-          : "Legend. Everything in the runner's shop is yours, free. Here's your season 2 code:"}
+          ? `${GAMES_ENABLED ? 'Your runner bot is gold now (reload the game to see it), and the' : 'The'} build notes below are unlocked. To claim a prize, send me this code with a line about how you found the last fragment:`
+          : `Legend. ${GAMES_ENABLED ? "Everything in the runner's shop is yours, free. " : ''}Here's your season 2 code:`}
       </Note>
       <Code aria-label={`Your season ${season} claim code`}>{codes[season] || '…'}</Code>
       <Note>
@@ -132,7 +133,7 @@ const Vault = () => {
           <Panel>
             <PanelTitle>What you win</PanelTitle>
             <Note>
-              Find all {fragmentsIn(1).length} and you get a gold runner bot, a claim code to send me for a shoutout
+              Find all {fragmentsIn(1).length} and you get {GAMES_ENABLED && 'a gold runner bot, '}a claim code to send me for a shoutout
               or a 15-minute portfolio/code review, the notes on how this site was built, and a second, harder season.
             </Note>
           </Panel>

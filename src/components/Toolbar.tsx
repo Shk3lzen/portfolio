@@ -1,13 +1,26 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { FiSun, FiMoon } from 'react-icons/fi';
+import { FiSun, FiMoon, FiZap, FiZapOff } from 'react-icons/fi';
 import { useTheme } from '../theme/ThemeContext';
 import { activeSeason, find, fragmentsIn, useFound } from '../hunt/hunt';
+import { WINTER } from '../features';
+import { useLights } from './winter/Winter';
 
 // Toggling the theme this many times within the window finds a hunt fragment.
 const INDECISIVE_TOGGLES = 10;
 const INDECISIVE_MS = 5000;
+
+// Switches the winter string lights.
+const LightsButton: React.FC = () => {
+  const { on, toggle } = useLights();
+  const label = on ? 'Turn off the lights' : 'Turn on the lights';
+  return (
+    <IconButton onClick={toggle} aria-label={label} title={label}>
+      {on ? <FiZap /> : <FiZapOff />}
+    </IconButton>
+  );
+};
 
 // Fixed top-right controls, available on every page.
 const Toolbar: React.FC = () => {
@@ -37,6 +50,7 @@ const Toolbar: React.FC = () => {
           {seasonFound}/{seasonList.length}
         </HuntLink>
       )}
+      {WINTER && <LightsButton />}
       <IconButton
         onClick={onToggle}
         aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}

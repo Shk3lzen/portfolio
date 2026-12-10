@@ -29,12 +29,20 @@ test("season 2 fragments don't count until season 1 is done", () => {
 });
 
 test('junk in storage is ignored', () => {
-  localStorage.setItem('hunt-found', JSON.stringify(['404', 'nope', 7]));
-  expect(readFound()).toEqual(['404']);
+  localStorage.setItem('hunt-found', JSON.stringify(['sudo', 'nope', 7]));
+  expect(readFound()).toEqual(['sudo']);
   localStorage.setItem('hunt-found', '{not json');
   expect(readFound()).toEqual([]);
 });
 
 test('answers ignore case, spaces and punctuation', () => {
   expect(normalizeAnswer(' Invaders, never-sleep! ')).toBe('invadersneversleep');
+});
+
+test('fragments from switched-off games are hidden but stay saved', () => {
+  localStorage.setItem('hunt-found', JSON.stringify(['coins']));
+  expect(readFound()).toEqual([]);
+  find('sudo');
+  expect(readFound()).toEqual(['sudo']);
+  expect(JSON.parse(localStorage.getItem('hunt-found')!)).toEqual(['coins', 'sudo']);
 });

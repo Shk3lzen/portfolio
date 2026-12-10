@@ -9,6 +9,9 @@ import Toolbar from './components/Toolbar';
 import CommandPalette from './components/CommandPalette';
 import Intro from './components/Intro';
 import BackgroundBots from './components/BackgroundBots';
+import Snow from './components/Snow';
+import { StringLights, WinterScene } from './components/winter/Winter';
+import { WINTER } from './features';
 import HuntToast from './hunt/HuntToast';
 import Terminal from './components/Terminal';
 import HireModal from './hunt/HireModal';
@@ -36,7 +39,14 @@ const AnimatedRoutes = () => {
 const App = () => (
   <ThemeProvider>
     <HashRouter>
+      {WINTER && <WinterScene />}
       <BackgroundBots />
+      {WINTER && (
+        <>
+          <Snow />
+          <StringLights />
+        </>
+      )}
       <Toolbar />
       <AnimatedRoutes />
       <CommandPalette />

@@ -9,7 +9,7 @@
 // a second, harder round (and the site keeps a reason to come back).
 
 import { useEffect, useState } from 'react';
-import { INVADERS_ENABLED } from '../features';
+import { GAMES_ENABLED, INVADERS_ENABLED } from '../features';
 
 export type FragmentId =
   | 'console'
@@ -57,8 +57,11 @@ const ALL_FRAGMENTS: Fragment[] = [
   { id: 'image', season: 2, title: 'Zoomed into the preview', hint: 'The picture shown when this site is shared keeps a secret in a corner.' },
 ];
 
-// The invaders fragment only exists while that game is switched on.
-export const FRAGMENTS = ALL_FRAGMENTS.filter((f) => INVADERS_ENABLED || f.id !== 'invaders');
+// Fragments earned in a game only exist while that game is switched on.
+const RUNNER_FRAGMENTS: FragmentId[] = ['coins', '404', 'boss'];
+export const FRAGMENTS = ALL_FRAGMENTS.filter((f) =>
+  f.id === 'invaders' ? INVADERS_ENABLED : GAMES_ENABLED || !RUNNER_FRAGMENTS.includes(f.id)
+);
 
 export const fragmentsIn = (season: Season) => FRAGMENTS.filter((f) => f.season === season);
 
@@ -66,9 +69,11 @@ export const COINS_FOR_FRAGMENT = 10;
 
 const FOUND_KEY = 'hunt-found';
 const FOUND_EVENT = 'hunt:found';
-const VALID = new Set<string>(FRAGMENTS.map((f) => f.id));
+const VALID = new Set<string>(ALL_FRAGMENTS.map((f) => f.id));
+const ACTIVE = new Set<string>(FRAGMENTS.map((f) => f.id));
 
-export const readFound = (): FragmentId[] => {
+// Everything saved on this device, including fragments of games that are switched off.
+const readSaved = (): FragmentId[] => {
   try {
     const saved = JSON.parse(localStorage.getItem(FOUND_KEY) ?? '[]');
     return Array.isArray(saved) ? (saved.filter((id) => VALID.has(id)) as FragmentId[]) : [];
@@ -76,6 +81,8 @@ export const readFound = (): FragmentId[] => {
     return [];
   }
 };
+
+export const readFound = (): FragmentId[] => readSaved().filter((id) => ACTIVE.has(id));
 
 export const isComplete = (found = readFound(), season: Season = 1) =>
   fragmentsIn(season).every((f) => found.includes(f.id));
@@ -93,7 +100,7 @@ export const find = (id: FragmentId): boolean => {
   if (seasonOf(id) === 2 && !isComplete(found, 1)) return false;
   const next = [...found, id];
   try {
-    localStorage.setItem(FOUND_KEY, JSON.stringify(next));
+    localStorage.setItem(FOUND_KEY, JSON.stringify([...readSaved(), id]));
   } catch {
     /* private mode: it still counts for this visit */
   }

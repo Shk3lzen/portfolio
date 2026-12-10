@@ -6,6 +6,7 @@ import { find } from '../hunt/hunt';
 import type { Project } from '../data/projects';
 import ProjectMedia from './ProjectMedia';
 import TechTags from './TechTags';
+import SnowCap from './winter/SnowCap';
 
 // A featured project: product shot on top, then what it is, what I did, what it achieved.
 // The whole card is clickable through the title link (stretched over the card).
@@ -45,7 +46,10 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
   return (
     <Card onClickCapture={onClickCapture}>
       {project.image && (
-        <ProjectMedia url={project.url} image={project.image} alt={project.imageAlt ?? project.title} video={project.video} />
+        <>
+          <ProjectMedia url={project.url} image={project.image} alt={project.imageAlt ?? project.title} video={project.video} />
+          <SnowCap inset={14} />
+        </>
       )}
       <Body>
         <Meta>
