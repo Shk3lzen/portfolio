@@ -1,48 +1,122 @@
-import React from 'react';
-import styled from 'styled-components';
+import React, { useEffect, useState } from 'react';
+import styled, { css, keyframes } from 'styled-components';
 import { FiArrowRight, FiArrowUpRight, FiDownload } from 'react-icons/fi';
 import { profile } from '../../data/profile';
 import Avatar from './Avatar';
 import RoleTicker from './RoleTicker';
+import SnowCap from '../winter/SnowCap';
+import Generator from '../winter/Generator';
+import { WINTER } from '../../features';
+import { useTheme } from '../../theme/ThemeContext';
 
 // Top of the sticky left column: who, what, why hire me, and what to do next.
-const Hero: React.FC<{ onViewProjects: () => void }> = ({ onViewProjects }) => (
-  <Header>
-    <Avatar src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} />
-    {profile.availability && (
-      <Availability>
-        <Pulse aria-hidden="true" />
-        {profile.availability}
-      </Availability>
-    )}
-    <Name>{profile.name}</Name>
-    <RoleTicker role={profile.role} focus={profile.focus} />
-    <ValueProp>
-      I turn complex backend problems into <strong>fast, reliable products</strong>, from real-time
-      betting odds to AI-powered learning.
-    </ValueProp>
+const Hero: React.FC<{ onViewProjects: () => void }> = ({ onViewProjects }) => {
+  const { theme } = useTheme();
+  // In light mode the generator keeps running for a moment, then fades away.
+  const [showGenerator, setShowGenerator] = useState(theme === 'dark');
+  useEffect(() => {
+    if (theme === 'dark') {
+      setShowGenerator(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowGenerator(false), GENERATOR_LINGER_MS);
+    return () => window.clearTimeout(timer);
+  }, [theme]);
 
-    <CtaRow>
-      <PrimaryCta href={profile.contactUrl} target="_blank" rel="noopener noreferrer">
-        Get in touch <FiArrowUpRight aria-hidden="true" />
-      </PrimaryCta>
-      <SecondaryCta type="button" onClick={onViewProjects}>
-        View projects <FiArrowRight aria-hidden="true" />
-      </SecondaryCta>
-    </CtaRow>
-    {profile.cvUrl && (
-      <CvLink href={profile.cvUrl} download>
-        <FiDownload aria-hidden="true" /> Download CV
-      </CvLink>
-    )}
-  </Header>
-);
+  return (
+    <Header>
+      <Brand>
+        <Avatar src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} />
+        {/* The generator turns the lights on (light mode) and goes away; the moon brings it back. */}
+        {WINTER && showGenerator && (
+          <Lights $leaving={theme === 'light'}>
+            <Generator />
+          </Lights>
+        )}
+      </Brand>
+      {profile.availability && (
+        <Availability>
+          <Pulse aria-hidden="true" />
+          {profile.availability}
+        </Availability>
+      )}
+      <Name>{profile.name}</Name>
+      <RoleTicker role={profile.role} focus={profile.focus} />
+      <ValueProp>
+        I turn complex backend problems into <strong>fast, reliable products</strong>, from real-time
+        betting odds to AI-powered learning.
+      </ValueProp>
+
+      <CtaRow>
+        <PrimaryCta href={profile.contactUrl} target="_blank" rel="noopener noreferrer">
+          <SnowCap shakesOff />
+          Get in touch <FiArrowUpRight aria-hidden="true" />
+        </PrimaryCta>
+        <SecondaryCta type="button" onClick={onViewProjects}>
+          <SnowCap shakesOff />
+          View projects <FiArrowRight aria-hidden="true" />
+        </SecondaryCta>
+      </CtaRow>
+      {profile.cvUrl && (
+        <CvLink href={profile.cvUrl} download>
+          <FiDownload aria-hidden="true" /> Download CV
+        </CvLink>
+      )}
+    </Header>
+  );
+};
 
 const Header = styled.header`
   margin-bottom: 30px;
 
   @media (max-width: 768px) {
     margin-bottom: 20px;
+  }
+`;
+
+// The avatar with the snowed-in generator beside it, about the same height.
+const Brand = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+`;
+
+// Compact generator: the label stays for screen readers and as a tooltip, not on screen.
+const GENERATOR_LINGER_MS = 3000;
+const FADE_MS = 600;
+
+const fadeAway = keyframes`
+  to { opacity: 0; transform: scale(0.85); }
+`;
+
+const Lights = styled.div<{ $leaving: boolean }>`
+  ${({ $leaving }) =>
+    $leaving &&
+    css`
+      animation: ${fadeAway} ${FADE_MS}ms ease-in ${GENERATOR_LINGER_MS - FADE_MS}ms forwards;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    `}
+
+  button {
+    width: 82px;
+  }
+
+  button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    button {
+      width: 72px;
+    }
   }
 `;
 
@@ -111,6 +185,7 @@ const CtaRow = styled.div`
 `;
 
 const ctaBase = `
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
