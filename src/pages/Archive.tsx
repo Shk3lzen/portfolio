@@ -63,7 +63,6 @@ const Archive = () => {
           <Table>
             <thead>
               <tr>
-                <Th>Year</Th>
                 <Th>Project</Th>
                 <ThTech>Built with</ThTech>
                 <ThLink>Link</ThLink>
@@ -72,7 +71,6 @@ const Archive = () => {
             <tbody>
               {visibleProjects.map((project) => (
                 <Row key={project.id}>
-                  <TdYear>{project.year}</TdYear>
                   <TdTitle>{project.title}</TdTitle>
                   <TdTech>
                     <TechRow>
@@ -261,13 +259,6 @@ const Td = styled.td`
   padding: 16px;
   border-bottom: 1px solid rgba(var(--border-rgb), 0.1);
   vertical-align: top;
-`;
-
-const TdYear = styled(Td)`
-  font-family: "SF Mono", monospace;
-  font-size: 14px;
-  color: var(--text);
-  white-space: nowrap;
 `;
 
 const TdTitle = styled(Td)`

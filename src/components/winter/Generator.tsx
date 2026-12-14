@@ -34,9 +34,6 @@ const Generator: React.FC = () => {
 };
 
 const Button = styled.button`
-  position: absolute;
-  left: 8px;
-  bottom: 10px;
   width: 130px;
   padding: 0;
   color: var(--heading);
