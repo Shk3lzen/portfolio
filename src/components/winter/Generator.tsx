@@ -1,14 +1,16 @@
 import React from 'react';
 import styled, { keyframes } from 'styled-components';
-import { useLights } from './Winter';
+import { useTheme } from '../../theme/ThemeContext';
 
-// The snowed-in generator that powers the string lights. Running: the fan spins and it smokes.
+// The snowed-in generator that lights up the site: running means the light theme. Running: the
+// fan spins and it smokes.
 const Generator: React.FC = () => {
-  const { on, toggle } = useLights();
+  const { theme, toggle } = useTheme();
+  const on = theme === 'light';
   const label = on ? 'Turn off the lights' : 'Turn on the lights';
 
   return (
-    <Button type="button" onClick={toggle} title={label} data-running={on || undefined}>
+    <Button type="button" onClick={toggle} title={label} aria-pressed={on} data-running={on || undefined}>
       <Label>{label}</Label>
       <svg viewBox="0 0 170 150" aria-hidden="true">
         {[0, 1, 2].map((i) => (
