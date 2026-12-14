@@ -1,20 +1,74 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useTheme } from '../../theme/ThemeContext';
+
+// Start-up, in ms from the click: it shakes and coughs smoke, then the lights (light mode)
+// flicker on, off and on again before they stay on.
+const CRANK_MS = 1200;
+const FLICKER: [number, 'light' | 'dark'][] = [
+  [CRANK_MS, 'light'],
+  [CRANK_MS + 140, 'dark'],
+  [CRANK_MS + 260, 'light'],
+  [CRANK_MS + 380, 'dark'],
+  [CRANK_MS + 560, 'light'],
+];
+const FLICKER_END_MS = CRANK_MS + 600;
 
 // The snowed-in generator that lights up the site: running means the light theme. Running: the
 // fan spins and it smokes.
 const Generator: React.FC = () => {
-  const { theme, toggle } = useTheme();
+  const { theme, setTheme } = useTheme();
+  const [starting, setStarting] = useState(false);
+  const timers = useRef<number[]>([]);
   const on = theme === 'light';
   const label = on ? 'Turn off the lights' : 'Turn on the lights';
 
+  useEffect(
+    () => () => {
+      timers.current.forEach(window.clearTimeout);
+      document.documentElement.removeAttribute('data-flicker');
+    },
+    []
+  );
+
+  const onClick = () => {
+    if (starting) return;
+    if (on) {
+      setTheme('dark');
+      return;
+    }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setTheme('light');
+      return;
+    }
+    setStarting(true);
+    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    // Colours snap during the flicker instead of fading.
+    at(CRANK_MS - 20, () => document.documentElement.setAttribute('data-flicker', ''));
+    FLICKER.forEach(([ms, next]) => at(ms, () => setTheme(next)));
+    at(FLICKER_END_MS, () => {
+      document.documentElement.removeAttribute('data-flicker');
+      setStarting(false);
+    });
+  };
+
   return (
-    <Button type="button" onClick={toggle} title={label} aria-pressed={on} data-running={on || undefined}>
+    <Button
+      type="button"
+      onClick={onClick}
+      title={label}
+      aria-pressed={on}
+      aria-busy={starting || undefined}
+      data-running={on || starting || undefined}
+      data-starting={starting || undefined}
+    >
       <Label>{label}</Label>
       <svg viewBox="0 0 170 150" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <Smoke key={i} cx="136" cy="34" r="9" style={{ animationDelay: `${i * -0.9}s` }} />
+        ))}
+        {[0, 1, 2, 3].map((i) => (
+          <Puff key={i} cx="136" cy="34" r="8" style={{ animationDelay: `${i * 0.25}s` }} />
         ))}
         <path d="M118 62h10q8 0 8-8V42" fill="none" stroke="#7186b5" strokeWidth="8" />
         <path d="M6 146V52q0-12 12-12h92q12 0 12 12v94M6 126h116" fill="none" stroke="#93a8d8" strokeWidth="7" />
@@ -36,7 +90,20 @@ const Generator: React.FC = () => {
   );
 };
 
+const rumble = keyframes`
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-1.5px, 1px) rotate(-1.5deg); }
+  40% { transform: translate(1.5px, -1px) rotate(1.5deg); }
+  60% { transform: translate(-1px, 0) rotate(-1deg); }
+  80% { transform: translate(1px, 1px) rotate(1deg); }
+`;
+
 const Button = styled.button`
+  &[data-starting] svg {
+    transform-origin: 50% 100%;
+    animation: ${rumble} 0.16s linear infinite;
+  }
+
   width: 130px;
   padding: 0;
   color: var(--heading);
@@ -125,6 +192,25 @@ const Smoke = styled.circle`
     [data-running] & {
       animation: none;
     }
+  }
+`;
+
+// Dark, quick puffs coughed out while it starts.
+const cough = keyframes`
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  15% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(14px, -70px) scale(2.6); }
+`;
+
+const Puff = styled.circle`
+  fill: #4b5675;
+  opacity: 0;
+  filter: blur(2px);
+  transform-box: fill-box;
+  transform-origin: center;
+
+  [data-starting] & {
+    animation: ${cough} 0.9s ease-out infinite;
   }
 `;
 
