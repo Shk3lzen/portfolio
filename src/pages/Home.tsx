@@ -8,8 +8,7 @@ import Reveal from '../components/Reveal';
 import GitHubActivity from '../components/GitHubActivity';
 import RunnerGame from '../components/RunnerGame';
 import InvaderGame from '../components/InvaderGame';
-import Generator from '../components/winter/Generator';
-import { GAMES_ENABLED, INVADERS_ENABLED, WINTER } from '../features';
+import { GAMES_ENABLED, INVADERS_ENABLED } from '../features';
 import Hero from '../components/hero/Hero';
 import { profile } from '../data/profile';
 import { experience } from '../data/experience';
@@ -156,12 +155,6 @@ const Home = () => {
             {GAMES_ENABLED && <RunnerGame />}
 
             {INVADERS_ENABLED && <InvaderGame />}
-
-            {WINTER && (
-              <LightsSwitch>
-                <Generator />
-              </LightsSwitch>
-            )}
 
             <Copyright>
               © 2025 Shkëlzen Berisha. All rights reserved.
@@ -383,10 +376,6 @@ const Section = styled.section`
   &#about {
     margin-bottom: 50px;
   }
-`;
-
-const LightsSwitch = styled.div`
-  margin-top: 60px;
 `;
 
 const Copyright = styled.div`

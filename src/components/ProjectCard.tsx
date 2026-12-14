@@ -48,7 +48,7 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
       {project.image && (
         <>
           <ProjectMedia url={project.url} image={project.image} alt={project.imageAlt ?? project.title} video={project.video} />
-          <SnowCap inset={14} />
+          <SnowCap inset={14} shakesOff />
         </>
       )}
       <Body>

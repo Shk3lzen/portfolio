@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useReducedMotion } from 'framer-motion';
 import { BotSprite, botFor } from '../runner/sprite';
 import { colorFor, getDeviceId } from '../runner/net';
+import { WINTER } from '../../features';
 
 // Photo with an accent ring; hovering it swaps in this visitor's pixel bot (one of the runner's
 // bots, picked per device) in their own colour. With no photo set, the bot is the avatar.
@@ -84,10 +85,12 @@ const Invader: React.FC<{ bot: BotSprite; color: string; hopping: boolean; onHop
   const rows = bot.frames[frame];
   const ROWS = rows.length;
   const COLS = rows[0].length;
-  const size = COLS + 2;
+  // In winter the bot wears a Santa hat, so the view starts higher up to fit it.
+  const size = COLS + (WINTER ? 3 : 2);
+  const origin = WINTER ? '-1.5 -3.5' : '-1 -2';
 
   return (
-    <svg ref={svgRef} viewBox={`-1 -2 ${size} ${size}`} shapeRendering="crispEdges" aria-hidden="true">
+    <svg ref={svgRef} viewBox={`${origin} ${size} ${size}`} shapeRendering="crispEdges" aria-hidden="true">
       <Shadow cx={COLS / 2} cy={ROWS + 1.4} rx={COLS / 2.6} ry={0.55} className={hopping ? 'hopping' : ''} />
       <Body className={hopping ? 'hopping' : ''} onAnimationEnd={onHopEnd}>
         {rows.flatMap((row, y) =>
@@ -103,10 +106,25 @@ const Invader: React.FC<{ bot: BotSprite; color: string; hopping: boolean; onHop
             </g>
           )
         )}
+        {WINTER && <SantaHat />}
       </Body>
     </svg>
   );
 };
+
+// Pixel Santa hat on the bot's head (row 0, where the ears and antennas are), centred on its
+// 10 columns: white brim, red cone leaning right, pompom hanging off the tip.
+const HAT_RED = '#d62839';
+const HAT_WHITE = '#f8fafc';
+const SantaHat: React.FC = () => (
+  <g>
+    <rect x={3} y={-1} width={4} height={1} fill={HAT_RED} />
+    <rect x={4} y={-2} width={3} height={1} fill={HAT_RED} />
+    <rect x={6} y={-3} width={2} height={1} fill={HAT_RED} />
+    <rect x={8} y={-2.5} width={1} height={1} fill={HAT_WHITE} />
+    <rect x={2} y={0} width={6} height={1} fill={HAT_WHITE} />
+  </g>
+);
 
 const Avatar: React.FC<{ src?: string; alt: string }> = ({ src, alt }) => {
   const reduceMotion = useReducedMotion();

@@ -5,10 +5,11 @@ import { useLights } from './Winter';
 // The snowed-in generator that powers the string lights. Running: the fan spins and it smokes.
 const Generator: React.FC = () => {
   const { on, toggle } = useLights();
+  const label = on ? 'Turn off the lights' : 'Turn on the lights';
 
   return (
-    <Button type="button" onClick={toggle} data-running={on || undefined}>
-      <Label>{on ? 'Turn off the lights' : 'Turn on the lights'}</Label>
+    <Button type="button" onClick={toggle} title={label} data-running={on || undefined}>
+      <Label>{label}</Label>
       <svg viewBox="0 0 170 150" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <Smoke key={i} cx="136" cy="34" r="9" style={{ animationDelay: `${i * -0.9}s` }} />

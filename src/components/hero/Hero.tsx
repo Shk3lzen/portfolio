@@ -5,11 +5,20 @@ import { profile } from '../../data/profile';
 import Avatar from './Avatar';
 import RoleTicker from './RoleTicker';
 import SnowCap from '../winter/SnowCap';
+import Generator from '../winter/Generator';
+import { WINTER } from '../../features';
 
 // Top of the sticky left column: who, what, why hire me, and what to do next.
 const Hero: React.FC<{ onViewProjects: () => void }> = ({ onViewProjects }) => (
   <Header>
-    <Avatar src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} />
+    <Brand>
+      <Avatar src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} />
+      {WINTER && (
+        <Lights>
+          <Generator />
+        </Lights>
+      )}
+    </Brand>
     {profile.availability && (
       <Availability>
         <Pulse aria-hidden="true" />
@@ -46,6 +55,35 @@ const Header = styled.header`
 
   @media (max-width: 768px) {
     margin-bottom: 20px;
+  }
+`;
+
+// The avatar with the snowed-in generator beside it, about the same height.
+const Brand = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+`;
+
+// Compact generator: the label stays for screen readers and as a tooltip, not on screen.
+const Lights = styled.div`
+  button {
+    width: 82px;
+  }
+
+  button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    button {
+      width: 72px;
+    }
   }
 `;
 

@@ -3,7 +3,7 @@ import styled, { css, keyframes } from 'styled-components';
 import { WINTER } from '../../features';
 
 const RESETTLE_MS = 15000; // how long a shaken surface stays bare
-const CLUMPS = 12;
+const CLUMPS = 12; // the least that fall; wider surfaces drop one per ~30px
 
 interface Props {
   inset?: number; // how far in from the parent's top, left and right edges the surface starts
@@ -14,6 +14,7 @@ interface Props {
 const SnowCap: React.FC<Props> = ({ inset = 0, shakesOff = false }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const [bare, setBare] = useState(false);
+  const [clumps, setClumps] = useState(CLUMPS);
 
   useEffect(() => {
     const parent = ref.current?.parentElement;
@@ -22,10 +23,15 @@ const SnowCap: React.FC<Props> = ({ inset = 0, shakesOff = false }) => {
 
     const shake = () => {
       if (timer) return;
+      const width = parent.offsetWidth;
+      setClumps(Math.max(CLUMPS, Math.round(width / 30)));
       setBare(true);
       if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-        // `rotate`, not `transform`, so it doesn't fight the button's own hover lift.
-        parent.animate?.({ rotate: ['0deg', '-3deg', '3deg', '-2deg', '2deg', '0deg'] }, { duration: 420 });
+        // `rotate`, not `transform`, so it doesn't fight the button's own hover lift. Wide
+        // surfaces like project cards wobble less, or the swing at their corners is huge.
+        const a = Math.min(3, 450 / Math.max(width, 1));
+        const deg = (k: number) => `${(a * k).toFixed(2)}deg`;
+        parent.animate?.({ rotate: ['0deg', deg(-1), deg(1), deg(-0.67), deg(0.67), '0deg'] }, { duration: 420 });
       }
       timer = window.setTimeout(() => {
         timer = 0;
@@ -47,11 +53,11 @@ const SnowCap: React.FC<Props> = ({ inset = 0, shakesOff = false }) => {
     <Surface ref={ref} $inset={inset} aria-hidden="true">
       <Cap $bare={bare} />
       {bare &&
-        Array.from({ length: CLUMPS }, (_, i) => (
+        Array.from({ length: clumps }, (_, i) => (
           <Clump
             key={i}
             style={{
-              left: `${((i + 0.5) / CLUMPS) * 100}%`,
+              left: `${((i + 0.5) / clumps) * 100}%`,
               width: 4 + ((i * 5) % 6),
               animationDelay: `${(i * 37) % 160}ms`,
             }}
