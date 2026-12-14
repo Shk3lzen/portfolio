@@ -1,5 +1,5 @@
-import React from 'react';
-import styled from 'styled-components';
+import React, { useEffect, useState } from 'react';
+import styled, { css, keyframes } from 'styled-components';
 import { FiArrowRight, FiArrowUpRight, FiDownload } from 'react-icons/fi';
 import { profile } from '../../data/profile';
 import Avatar from './Avatar';
@@ -12,14 +12,24 @@ import { useTheme } from '../../theme/ThemeContext';
 // Top of the sticky left column: who, what, why hire me, and what to do next.
 const Hero: React.FC<{ onViewProjects: () => void }> = ({ onViewProjects }) => {
   const { theme } = useTheme();
+  // In light mode the generator keeps running for a moment, then fades away.
+  const [showGenerator, setShowGenerator] = useState(theme === 'dark');
+  useEffect(() => {
+    if (theme === 'dark') {
+      setShowGenerator(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowGenerator(false), GENERATOR_LINGER_MS);
+    return () => window.clearTimeout(timer);
+  }, [theme]);
 
   return (
     <Header>
       <Brand>
         <Avatar src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} />
         {/* The generator turns the lights on (light mode) and goes away; the moon brings it back. */}
-        {WINTER && theme === 'dark' && (
-          <Lights>
+        {WINTER && showGenerator && (
+          <Lights $leaving={theme === 'light'}>
             <Generator />
           </Lights>
         )}
@@ -72,7 +82,24 @@ const Brand = styled.div`
 `;
 
 // Compact generator: the label stays for screen readers and as a tooltip, not on screen.
-const Lights = styled.div`
+const GENERATOR_LINGER_MS = 3000;
+const FADE_MS = 600;
+
+const fadeAway = keyframes`
+  to { opacity: 0; transform: scale(0.85); }
+`;
+
+const Lights = styled.div<{ $leaving: boolean }>`
+  ${({ $leaving }) =>
+    $leaving &&
+    css`
+      animation: ${fadeAway} ${FADE_MS}ms ease-in ${GENERATOR_LINGER_MS - FADE_MS}ms forwards;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    `}
+
   button {
     width: 82px;
   }
