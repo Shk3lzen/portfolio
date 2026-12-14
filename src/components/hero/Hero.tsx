@@ -7,48 +7,54 @@ import RoleTicker from './RoleTicker';
 import SnowCap from '../winter/SnowCap';
 import Generator from '../winter/Generator';
 import { WINTER } from '../../features';
+import { useTheme } from '../../theme/ThemeContext';
 
 // Top of the sticky left column: who, what, why hire me, and what to do next.
-const Hero: React.FC<{ onViewProjects: () => void }> = ({ onViewProjects }) => (
-  <Header>
-    <Brand>
-      <Avatar src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} />
-      {WINTER && (
-        <Lights>
-          <Generator />
-        </Lights>
-      )}
-    </Brand>
-    {profile.availability && (
-      <Availability>
-        <Pulse aria-hidden="true" />
-        {profile.availability}
-      </Availability>
-    )}
-    <Name>{profile.name}</Name>
-    <RoleTicker role={profile.role} focus={profile.focus} />
-    <ValueProp>
-      I turn complex backend problems into <strong>fast, reliable products</strong>, from real-time
-      betting odds to AI-powered learning.
-    </ValueProp>
+const Hero: React.FC<{ onViewProjects: () => void }> = ({ onViewProjects }) => {
+  const { theme } = useTheme();
 
-    <CtaRow>
-      <PrimaryCta href={profile.contactUrl} target="_blank" rel="noopener noreferrer">
-        <SnowCap shakesOff />
-        Get in touch <FiArrowUpRight aria-hidden="true" />
-      </PrimaryCta>
-      <SecondaryCta type="button" onClick={onViewProjects}>
-        <SnowCap shakesOff />
-        View projects <FiArrowRight aria-hidden="true" />
-      </SecondaryCta>
-    </CtaRow>
-    {profile.cvUrl && (
-      <CvLink href={profile.cvUrl} download>
-        <FiDownload aria-hidden="true" /> Download CV
-      </CvLink>
-    )}
-  </Header>
-);
+  return (
+    <Header>
+      <Brand>
+        <Avatar src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} />
+        {/* The generator turns the lights on (light mode) and goes away; the moon brings it back. */}
+        {WINTER && theme === 'dark' && (
+          <Lights>
+            <Generator />
+          </Lights>
+        )}
+      </Brand>
+      {profile.availability && (
+        <Availability>
+          <Pulse aria-hidden="true" />
+          {profile.availability}
+        </Availability>
+      )}
+      <Name>{profile.name}</Name>
+      <RoleTicker role={profile.role} focus={profile.focus} />
+      <ValueProp>
+        I turn complex backend problems into <strong>fast, reliable products</strong>, from real-time
+        betting odds to AI-powered learning.
+      </ValueProp>
+
+      <CtaRow>
+        <PrimaryCta href={profile.contactUrl} target="_blank" rel="noopener noreferrer">
+          <SnowCap shakesOff />
+          Get in touch <FiArrowUpRight aria-hidden="true" />
+        </PrimaryCta>
+        <SecondaryCta type="button" onClick={onViewProjects}>
+          <SnowCap shakesOff />
+          View projects <FiArrowRight aria-hidden="true" />
+        </SecondaryCta>
+      </CtaRow>
+      {profile.cvUrl && (
+        <CvLink href={profile.cvUrl} download>
+          <FiDownload aria-hidden="true" /> Download CV
+        </CvLink>
+      )}
+    </Header>
+  );
+};
 
 const Header = styled.header`
   margin-bottom: 30px;
